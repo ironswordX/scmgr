@@ -1,3 +1,5 @@
+# Rust files
+src-next/**/target/
 # Python module cache
 **/__pycache__
 # Python virtual environment
@@ -11,3 +13,5 @@ scmgr.dist/
 scmgr.onefile-build/
 # Testing
 lug-helper/
+# VSCode/VSCodium
+.vscode/

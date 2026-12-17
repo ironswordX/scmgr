@@ -1,0 +1,6 @@
+[workspace]
+members = [
+    "scmgr-core",
+    "scmgr-cli",
+]
+resolver = "3"
