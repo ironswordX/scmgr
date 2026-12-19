@@ -1,9 +1,10 @@
+use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Game {
-    pub path: String,
+    pub path: PathBuf,
     pub gamemode: bool,
     pub wine: GameWine,
     pub proton: GameProton,

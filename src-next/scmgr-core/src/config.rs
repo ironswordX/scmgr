@@ -1,31 +1,45 @@
 use crate::schema::config as config_schema;
 
 use dirs;
+
 use std::fs;
 use std::path::PathBuf;
-use std::sync::{LazyLock, RwLock};
+use std::sync::{OnceLock, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
-pub static CONFIG: LazyLock<RwLock<config_schema::Game>> =
-    LazyLock::new(|| RwLock::new(
-        load_config(None).expect("Failed to load configuration")
-    ));
+static CONFIG: OnceLock<RwLock<config_schema::Game>> = OnceLock::new();
 
-pub fn load_config(path: Option<PathBuf>) -> Result<config_schema::Game, Box<dyn std::error::Error>> {
+pub fn config_load(path: Option<PathBuf>) -> Result<(), Box<dyn std::error::Error>> {
     let config_path = path.unwrap_or_else(|| {
         dirs::home_dir()
             .expect("Could not determine home directory")
             .join(".config/scmgr.toml")
     });
-    if !config_path.exists() {
+
+    let config = if !config_path.exists() {
         let default_config = config_schema::Game::default();
         let contents = toml::to_string_pretty(&default_config)?;
         if let Some(parent) = config_path.parent() {
             fs::create_dir_all(parent)?;
         }
         fs::write(&config_path, contents)?;
-        return Ok(default_config);
-    }
-    let contents = fs::read_to_string(config_path)?;
-    let config = toml::from_str(&contents)?;
-    Ok(config)
+        default_config
+    } else {
+        let contents = fs::read_to_string(config_path)?;
+        toml::from_str(&contents)?
+    };
+
+    CONFIG.set(RwLock::new(config))
+        .map_err(|_| "Configuration already initialized")?;
+
+    Ok(())
+}
+
+pub fn config_load_state() -> bool {
+    CONFIG.get().is_some()
+}
+pub fn config_get() -> Result<RwLockReadGuard<'static, config_schema::Game>, Box<dyn std::error::Error>> {
+    Ok(CONFIG.get().ok_or("Configuration not initialized")?.read()?)
+}
+pub fn config_get_mut() -> Result<RwLockWriteGuard<'static, config_schema::Game>, Box<dyn std::error::Error>> {
+    Ok(CONFIG.get().ok_or("Configuration not initialized")?.write()?)
 }

@@ -84,7 +84,7 @@ def main():
     )
 
     launch_opts_proton.add_argument("--proton-renderer-opengl", action="store_true", help="Use the legacy WINED3D (OpenGL) renderer for Proton")
-    launch_opts_proton.add_argument("--proton-sync", choices=["ntsync", "fsync", "esync"], help="Switch between the NTSYNC, FSYNC, and ESYNC")
+    launch_opts_proton.add_argument("--proton-sync", choices=["ntsync", "fsync", "esync"], help="Switch between the NTSYNC, FSYNC, and ESYNC sync implementations")
     launch_opts_proton.add_argument("--proton-wayland", action="store_true", help="Use Wayland instead of X11 for rendering.")
 
     # MARK: action def: migrate
